@@ -5,7 +5,6 @@ namespace Reader.App;
 
 public partial class ReaderPage : ContentPage
 {
-    private static readonly double[] Speeds = [0.75, 0.9, 1, 1.15, 1.25];
     private readonly ReaderViewModel model;
     private readonly IDispatcherTimer clock;
     private readonly Dictionary<string, PassageView> paragraphs = [];
@@ -16,22 +15,30 @@ public partial class ReaderPage : ContentPage
     private Sentence[] scenes = [];
     private bool refreshing;
     private bool dragging;
+    private bool draggingTextSize;
     private bool resetScroll;
+    private bool ready;
+    private IReadOnlyList<LibraryBook>? displayedLibrary;
 
     internal ReaderPage(ReaderViewModel model)
     {
         this.model = model;
         InitializeComponent();
         BindingContext = model;
-        Speed.ItemsSource = Speeds.Select(speed => $"{speed:0.##}×").ToArray();
-        Speed.SelectedIndex = 2;
+        Speed.ItemsSource = ReaderViewModel.PlaybackSpeeds.Select(speed => $"{speed:0.##}×").ToArray();
+        PracticeModePicker.ItemsSource = new[] { "Choose a form", "Type a form" };
 
         clock = Dispatcher.CreateTimer();
         clock.Interval = TimeSpan.FromMilliseconds(50);
         clock.Tick += (_, _) => model.Tick();
-        Loaded += (_, _) => clock.Start();
+        Loaded += async (_, _) =>
+        {
+            clock.Start();
+            await model.InitializeAsync();
+        };
         Unloaded += (_, _) => clock.Stop();
         model.PropertyChanged += (_, _) => Refresh();
+        ready = true;
         Refresh();
     }
 
@@ -42,9 +49,22 @@ public partial class ReaderPage : ContentPage
         {
             Status.Text = model.Busy ? "Opening book…" : model.Error;
             Status.IsVisible = !string.IsNullOrEmpty(Status.Text);
+            if (displayedLibrary != model.Library)
+            {
+                displayedLibrary = model.Library;
+                LibraryPicker.ItemsSource = displayedLibrary.Select(book => book.DisplayTitle).ToArray();
+                LibraryPicker.IsVisible = displayedLibrary.Count > 0;
+            }
+            Speed.SelectedIndex = Array.IndexOf(ReaderViewModel.PlaybackSpeeds, model.Speed);
+            ReadingSize.Value = model.TextScale * ReaderViewModel.DefaultTextSize;
+            var inPractice = model.Practice is not null;
+            ReadingScroll.IsVisible = !inPractice;
+            RenderPractice();
             var session = model.Session;
             Welcome.IsVisible = session is null;
-            Reader.IsVisible = Player.IsVisible = session is not null;
+            Reader.IsVisible = session is not null;
+            Player.IsVisible = !inPractice && session is not null;
+            StartPractice.IsEnabled = model.CanStartPractice;
             if (session is null)
                 return;
 
@@ -86,7 +106,8 @@ public partial class ReaderPage : ContentPage
             if (!dragging)
                 Scrubber.Value = session.PositionMs;
             Play.Text = session.IsPlaying ? "Pause" : "Play";
-            Play.IsEnabled = Scrubber.IsEnabled = Replay.IsEnabled = Speed.IsEnabled = model.CanPlay;
+            Play.IsEnabled = Scrubber.IsEnabled = Replay.IsEnabled = model.CanPlay;
+            Speed.IsEnabled = !model.Busy;
             Follow.Text = session.Follow ? "Following" : "Follow audio";
         }
         finally
@@ -153,19 +174,19 @@ public partial class ReaderPage : ContentPage
 
     private void OnScrolled(object? sender, ScrolledEventArgs args)
     {
-        if (!resetScroll && !refreshing && args.ScrollY > 1)
+        if (ready && !resetScroll && !refreshing && ReadingScroll.IsVisible && args.ScrollY > 1)
             model.ManualScroll();
     }
 
     private void OnSceneChanged(object? sender, EventArgs args)
     {
-        if (!refreshing && ScenePicker.SelectedIndex >= 0)
+        if (ready && !refreshing && ScenePicker.SelectedIndex >= 0)
             model.Navigate(scenes[ScenePicker.SelectedIndex].Id);
     }
 
     private void OnSeekValue(object? sender, ValueChangedEventArgs args)
     {
-        if (!refreshing && !dragging)
+        if (ready && !refreshing && !dragging)
             model.Seek((int)args.NewValue);
     }
 
@@ -179,16 +200,38 @@ public partial class ReaderPage : ContentPage
 
     private void OnSpeedChanged(object? sender, EventArgs args)
     {
-        if (Speed.SelectedIndex >= 0)
-            model.SetSpeed(Speeds[Speed.SelectedIndex]);
+        if (ready && !refreshing && Speed.SelectedIndex >= 0)
+            model.SetSpeed(ReaderViewModel.PlaybackSpeeds[Speed.SelectedIndex]);
     }
 
     private void OnSizeChanged(object? sender, ValueChangedEventArgs args)
     {
+        if (!ready)
+            return;
         foreach (var view in paragraphs.Values)
             view.SetSize(args.NewValue);
         foreach (var view in ComparisonPassage.Children.OfType<PassageView>())
             view.SetSize(args.NewValue);
+        if (!refreshing)
+            model.SetTextScale(args.NewValue / ReaderViewModel.DefaultTextSize, persist: !draggingTextSize);
+    }
+
+    private void OnSizeDragStarted(object? sender, EventArgs args) => draggingTextSize = true;
+
+    private void OnSizeDragCompleted(object? sender, EventArgs args)
+    {
+        draggingTextSize = false;
+        model.CommitTextScale();
+    }
+
+    private async void OnLibraryChanged(object? sender, EventArgs args)
+    {
+        if (!ready || refreshing || LibraryPicker.SelectedIndex < 0 ||
+            LibraryPicker.SelectedIndex >= model.Library.Count)
+            return;
+        var book = model.Library[LibraryPicker.SelectedIndex];
+        LibraryPicker.SelectedIndex = -1;
+        await model.OpenLibraryAsync(book.WorkId, book.EditionId);
     }
 
     private static string FormatTime(int milliseconds) => TimeSpan.FromMilliseconds(milliseconds).ToString(@"m\:ss");

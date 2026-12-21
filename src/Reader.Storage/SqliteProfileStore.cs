@@ -76,6 +76,20 @@ public sealed class SqliteProfileStore : IProfileStore
         return ReadPosition(command);
     }
 
+    public IReadOnlyList<ReadingPosition> ListPositions()
+    {
+        using var connection = Open();
+        using var command = Command(connection, null, """
+            SELECT work_id, edition_id, revision, sentence_id, variant_id, audio_ms
+            FROM reading_position ORDER BY work_id, edition_id
+            """);
+        using var rows = command.ExecuteReader();
+        var positions = new List<ReadingPosition>();
+        while (rows.Read())
+            positions.Add(ReadPositionRow(rows));
+        return positions;
+    }
+
     public void SavePosition(ReadingPosition position)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(position.AudioPositionMs);
@@ -181,6 +195,11 @@ public sealed class SqliteProfileStore : IProfileStore
         using var row = command.ExecuteReader();
         if (!row.Read())
             return null;
+        return ReadPositionRow(row);
+    }
+
+    private static ReadingPosition ReadPositionRow(SqliteDataReader row)
+    {
         var bookmark = new Bookmark(row.GetString(0), row.GetString(1), row.GetInt32(2), row.GetString(3));
         return new ReadingPosition(bookmark, row.GetString(4), row.GetInt32(5));
     }

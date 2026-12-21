@@ -2,7 +2,7 @@
 
 Create `SqliteProfileStore` with an absolute database path inside the host app's private data directory. Keep this path separate from the installed readpacks. A store instance represents one local profile. The adapter initializes schema version 1 in a transaction and rejects unfamiliar schema versions.
 
-`IProfileStore` provides global text scale, playback speed and follow settings. It stores a position per work and edition and atomically updates which edition opened last. Each position contains a stable sentence bookmark and the selected variant and audio offset in milliseconds. On resume after a revision change, resolve the bookmark through `IBookStore.ResolveBookmark` and validate the variant and audio offset against the current track.
+`IProfileStore` provides global text scale, playback speed and follow settings. It stores a position per work and edition and atomically updates which edition opened last. Each position contains a stable sentence bookmark and the selected variant and audio offset in milliseconds. The reader uses these positions to reopen visited editions from Library. On resume after a revision change, it resolves the bookmark through `IBookStore.ResolveBookmark` and resets the track-local audio offset.
 
 Supply a stable event ID for each submission and reuse that ID if the write must be retried. Save the actual edition, revision, work and scene, and supply the rubric version used to grade. For choice practice, pass the selected authored answer in `SelectedChoice`. The attempt transaction saves grading metadata and the resulting schedule together. Typed responses, explanations and expected answers are omitted. A duplicate event ID returns `false`.
 
