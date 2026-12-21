@@ -102,19 +102,21 @@ public sealed class SqliteProfileStore : IProfileStore
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(practice.EventId);
         var attempt = practice.Attempt;
+        var selectedChoice = attempt.Mode == PracticeMode.Choice ? practice.SelectedChoice : null;
         using var connection = Open();
         using var transaction = connection.BeginTransaction(deferred: false);
         using var insert = Command(connection, transaction, """
             INSERT INTO attempt (id, utc_ticks, language, concept, construction, skill_mode, work_id, edition_id,
-                revision, scene_id, item_id, rubric_version, practice_mode, result, used_hint, is_retry, disputed)
+                revision, scene_id, item_id, rubric_version, practice_mode, selected_choice, result, used_hint, is_retry, disputed)
             VALUES ($id, $utc, $language, $concept, $construction, $skill, $work, $edition,
-                $revision, $scene, $item, $rubric, $mode, $result, $hint, $retry, $disputed)
+                $revision, $scene, $item, $rubric, $mode, $choice, $result, $hint, $retry, $disputed)
             ON CONFLICT (id) DO NOTHING
             """, [
                 .. SkillParameters(practice.Skill), ("$id", practice.EventId), ("$utc", practice.OccurredAt.UtcTicks),
                 ("$work", practice.WorkId), ("$edition", practice.EditionId), ("$revision", practice.Revision),
                 ("$scene", practice.SceneId), ("$item", practice.ItemId), ("$rubric", practice.RubricVersion),
-                ("$mode", attempt.Mode.ToString()), ("$result", attempt.Result.ToString()), ("$hint", attempt.UsedHint),
+                ("$mode", attempt.Mode.ToString()), ("$choice", (object?)selectedChoice ?? DBNull.Value),
+                ("$result", attempt.Result.ToString()), ("$hint", attempt.UsedHint),
                 ("$retry", attempt.IsRetry), ("$disputed", practice.Disputed)
             ]);
         if (insert.ExecuteNonQuery() == 0)
@@ -262,6 +264,7 @@ public sealed class SqliteProfileStore : IProfileStore
             item_id TEXT NOT NULL,
             rubric_version TEXT NOT NULL,
             practice_mode TEXT NOT NULL,
+            selected_choice TEXT CHECK (selected_choice IS NULL OR practice_mode = 'Choice'),
             result TEXT NOT NULL,
             used_hint INTEGER NOT NULL,
             is_retry INTEGER NOT NULL,

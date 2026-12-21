@@ -21,7 +21,11 @@ try
     store.SaveSettings(settings);
     store.SavePosition(firstPosition);
     store.SavePosition(lastPosition);
-    var first = Create("first", recognition) with { OccurredAt = time.ToOffset(TimeSpan.FromHours(3)) };
+    var first = Create("first", recognition) with
+    {
+        OccurredAt = time.ToOffset(TimeSpan.FromHours(3)),
+        SelectedChoice = "authored choice"
+    };
     Check(store.RecordAttempt(first), "first attempt");
     var schedule = store.GetSchedule(recognition);
     Check(schedule is { Step: 0, FreshSuccesses: 1 }
@@ -65,7 +69,7 @@ try
           && store.RecordAttempt(Create("same-scene-typed", production))
           && store.GetSchedule(production) is { Step: -1, IndependentSuccesses: 1, FreshSuccesses: 0 },
         "recognition exposure precludes fresh production credit on the same scene");
-    Check(store.RecordAttempt(Create("production", production, "production-scene"))
+    Check(store.RecordAttempt(Create("production", production, "production-scene") with { SelectedChoice = "typed response" })
           && store.RecordAttempt(Create("latin", latin, result: PracticeResult.Retry))
           && store.GetSchedule(production) is { Step: 0, Misses: 0 }
           && store.GetSchedule(latin) is { Step: -1, Misses: 1 }
@@ -74,11 +78,15 @@ try
     using var connection = new SqliteConnection($"Data Source={database};Pooling=False");
     connection.Open();
     using var command = connection.CreateCommand();
-    command.CommandText = "SELECT utc_ticks, work_id, edition_id, revision, rubric_version FROM attempt WHERE id = 'first'";
+    command.CommandText = """
+        SELECT utc_ticks, work_id, edition_id, revision, rubric_version, selected_choice FROM attempt WHERE id = 'first'
+        """;
     using (var row = command.ExecuteReader())
         Check(row.Read() && row.GetInt64(0) == time.UtcTicks && row.GetString(1) == "work"
-              && row.GetString(2) == "edition" && row.GetInt32(3) == 1 && row.GetString(4) == "rubric-v1",
-            "attempt provenance uses UTC and exact package revision");
+              && row.GetString(2) == "edition" && row.GetInt32(3) == 1 && row.GetString(4) == "rubric-v1"
+              && row.GetString(5) == "authored choice", "attempt provenance and authored choice");
+    command.CommandText = "SELECT selected_choice FROM attempt WHERE id = 'production'";
+    Check(command.ExecuteScalar() is DBNull, "typed response is not retained");
     command.CommandText = """
         CREATE TRIGGER fail_schedule BEFORE UPDATE ON review_schedule
         BEGIN SELECT RAISE(ABORT, 'forced schedule failure'); END;

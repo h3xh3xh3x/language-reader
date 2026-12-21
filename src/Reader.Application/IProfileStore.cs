@@ -17,7 +17,8 @@ public sealed record PracticeEvent(
     string ItemId,
     string RubricVersion,
     PracticeAttempt Attempt,
-    bool Disputed = false)
+    bool Disputed = false,
+    string? SelectedChoice = null)
 {
     public ReviewEvidence Evidence => (Disputed, Attempt.Result, Attempt.UsedHint || Attempt.IsRetry) switch
     {
