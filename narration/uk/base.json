@@ -1,0 +1,26 @@
+{
+  "track": "media/base.wav",
+  "variant": "base",
+  "voice": "Synthetic Ukrainian (eSpeak NG)",
+  "durationMs": 5228,
+  "cues": [
+    {
+      "sentence": "uk.s1",
+      "startMs": 0,
+      "endMs": 1830,
+      "textSha256": "6f24dcb3131ff5f2c34da3338bcb43049231a7f4362f6322ab8659c85cdc410e"
+    },
+    {
+      "sentence": "uk.s2",
+      "startMs": 1830,
+      "endMs": 3751,
+      "textSha256": "bbc54098fa5f467eb136fb16d0ad0672e101ae80ffca423cef794e8fe28d5df9"
+    },
+    {
+      "sentence": "uk.s3",
+      "startMs": 3751,
+      "endMs": 5228,
+      "textSha256": "6b80436e45dd6792b2fa0e31caa0083e0f6ef5c04c6539f44c8d03d32626d35a"
+    }
+  ]
+}
