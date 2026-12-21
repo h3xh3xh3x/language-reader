@@ -1,14 +1,14 @@
 # Language Reader backlog
 
-[Architecture and acceptance tests](Reader-Architecture.md#9-codex-handoff) govern completion. Work locally on feature/m1-reader until a remote exists. Reserve an open row by recording owner and branch before editing. Done requires reviewed integration and independent verification. Record device evidence separately.
+[Architecture and acceptance tests](Reader-Architecture.md#9-codex-handoff) govern completion. Integrate on [feature/m1-reader](https://github.com/h3xh3xh3x/language-reader/tree/feature/m1-reader). Keep main for owner-approved promotion. Reserve an open row by recording owner and branch before editing. Done requires reviewed integration and independent verification. Record device evidence separately.
 
 ## M1 · Offline reader slice
 
 | ID | Status / owner | Deliverable and acceptance |
 |---|---|---|
-| M1-01 | Claimed · Sol Light · agent/m1-01-packs | Start with Python tests. Compile original Ukrainian and Latin stories into deterministic packs. Version the minimal schema, rights and fixtures. Include 3–5 sentences, contrast and unseen item per language. |
+| M1-01 | Done · b87bb80 · [compiler checks](compiler/README.md) | Start with Python tests. Compile original Ukrainian and Latin stories into deterministic packs. Version the minimal schema, rights and fixtures. Include 3–5 sentences, contrast and unseen item per language. |
 | M1-02 | Claimed · Sol Light · agent/m1-02-native | Standalone native Windows experiment. Select a word independently of the audio clock, highlight cues, preserve flowing text and copy. Try Android build. |
-| M1-03 | Open | Test C# import against actual compiler output. Reject escaping paths, links, collisions, oversized entries, corrupt hashes, invalid cues and dangling IDs. Stage updates, retain readable prior revisions and remap bookmarks. |
+| M1-03 | Open | Test C# import against actual compiler output. Mutate valid archives and refresh entry hashes to isolate malformed references. Reject escaping paths, links, collisions, oversized entries, corrupt hashes, invalid cues and dangling IDs. Stage updates, retain readable prior revisions and remap bookmarks. |
 | M1-04 | Open | Connect import and offline reading to MVVM. Inspect contextual gloss, rule and paradigm. Compare aligned events, pause and seek by scene. Restore selection and follow state independently. |
 | M1-05 | Open | Add labeled narration for both stories and track-specific cues. Verify real play, seek, replay, speed, stale events and resume. Gloss edits preserve recording hashes. |
 | M1-06 | Open | Test choice and typed practice, hints, partial explanations, verbatim alternatives, брату and братові, ambiguous Latin and return to passage. |
