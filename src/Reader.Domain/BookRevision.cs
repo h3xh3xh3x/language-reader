@@ -17,7 +17,7 @@ public sealed record BookVariant(string Id, IReadOnlyList<Sentence> Sentences);
 public sealed record Sentence(string Id, string Scene, string Text, IReadOnlyList<Token> Tokens);
 public sealed record Token(string Id, int Start, int End, string Sense,
     IReadOnlyDictionary<string, string> Features, string? Head, string Relation, string Why);
-public sealed record LexiconSense(string Lemma, string Gloss);
+public sealed record LexiconSense(string Lemma, string Gloss, string? Paradigm = null);
 public sealed record Alignment(string Base, string Past, string Scene);
 public sealed record PracticeItem(string Id, string Scene, string Prompt, IReadOnlyList<string> Accepted, string Explanation);
 public sealed record AudioTrack(string Path, string Variant, string Voice, int DurationMs, IReadOnlyList<SentenceCue> Cues);
