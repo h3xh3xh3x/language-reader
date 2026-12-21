@@ -18,7 +18,7 @@ passage.Inspect(1);
 Check(passage.Selected == 2, "Punctuation preserves selection");
 passage.Seek(3000);
 Check(passage.ActiveCue == null, "Highlight ends with clock");
-Console.WriteLine("8 native text behavior checks passed.");
+Console.WriteLine("9 native text behavior checks passed.");
 
 static void Check(bool passed, string name)
 {

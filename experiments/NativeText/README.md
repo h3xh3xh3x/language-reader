@@ -10,7 +10,7 @@ dotnet build App -f net11.0-windows10.0.19041.0 -p:NuGetAudit=false
 dotnet build App -f net11.0-android -p:NuGetAudit=false
 ```
 
-The portable check executable needs only the .NET SDK. All eight checks passed, and both platform heads built with zero warnings or errors. It covers lossless text assembly, repeated occurrences, combining marks, punctuation, clock independence and cue boundaries.
+The portable check executable needs only the .NET SDK. All nine checks passed, and both platform heads built with zero warnings or errors. It covers lossless text assembly, repeated occurrences, combining marks, punctuation, clock independence and cue boundaries.
 
 ## Manual checks pending
 

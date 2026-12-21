@@ -4,7 +4,7 @@ namespace NativeText;
 
 internal sealed class ReaderPage : ContentPage
 {
-    private readonly PassageView passage = new("Оле́на, Оле́на! Оле́на дає сестрі́ кни́жку.");
+    private readonly PassageView passage = new(ReadSample());
     private readonly Label clock = new();
     private readonly Label word = new() { Text = "Select a word to inspect it." };
     private readonly Stopwatch playback = new();
@@ -51,6 +51,14 @@ internal sealed class ReaderPage : ContentPage
             }
         };
         UpdateClock();
+    }
+
+    private static string ReadSample()
+    {
+        using var stream = typeof(ReaderPage).Assembly.GetManifestResourceStream("NativeText.Sample.txt")
+            ?? throw new InvalidOperationException("The embedded passage fixture is missing.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     private void UpdateClock()

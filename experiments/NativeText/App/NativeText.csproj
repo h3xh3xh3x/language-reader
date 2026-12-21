@@ -22,5 +22,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <Compile Include="../Passage.cs" Link="Passage.cs" />
+    <EmbeddedResource Include="Sample.txt" LogicalName="NativeText.Sample.txt" />
   </ItemGroup>
 </Project>

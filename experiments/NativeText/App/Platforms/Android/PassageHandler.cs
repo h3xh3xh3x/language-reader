@@ -43,6 +43,7 @@ internal sealed class PassageHandler() : ViewHandler<PassageView, TextView>(Mapp
 
     private void OnTouch(object? sender, Android.Views.View.TouchEventArgs args)
     {
+        args.Handled = false;
         var touch = args.Event;
         if (touch is null)
             return;
