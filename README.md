@@ -25,8 +25,9 @@ Pop-Location
 For Android, choose a test device from `adb devices`, then use its serial and the APK produced by the build:
 
 ```powershell
-adb -s <device-serial> install -r <path-to-built-apk>
-adb -s <device-serial> shell monkey -p org.languagereader.app 1
+$serial = Read-Host "Android test device serial"
+adb -s $serial install -r src/Reader.App/bin/Debug/net11.0-android/org.languagereader.app-Signed.apk
+adb -s $serial shell monkey -p org.languagereader.app 1
 ```
 
 ## Recorded smoke evidence
