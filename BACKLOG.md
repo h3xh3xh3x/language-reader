@@ -13,7 +13,7 @@
 | M1-05 | Compiler integrated · validation follow-up · agent/m1-05-content · playback with M1-04 | Add labeled narration for both stories and track-specific cues. Verify real play, seek, replay, speed, stale events and resume. Gloss edits preserve recording hashes. |
 | M1-06 | Grading integrated · content · agent/m1-05-content · UI pending | Test choice and typed practice, hints, partial explanations, verbatim alternatives, брату and братові, ambiguous Latin and return to passage. |
 | M1-07 | Claimed · Sol Medium · agent/m1-07-profile | Persist private SQLite profile, settings, bookmarks, attempts and schedules atomically. Test restart, duplicate event IDs, assisted retries, separate skill modes and transfer to a new scene. |
-| M1-08 | Open | Windows acceptance on named hardware with 5,000 words, 100% and 200% scale, combining marks, keyboard, IME, copy and screen reader. Measure cached lookup under 100 ms and drift under 150 ms as proposed targets. |
+| M1-08 | Stress fixture · Sol Light · agent/m1-08-stress | Windows acceptance on named hardware with 5,000 words, 100% and 200% scale, combining marks, keyboard, IME, copy and screen reader. Measure cached lookup under 100 ms and drift under 150 ms as proposed targets. |
 | M1-09 | Open | Android smoke test with same packs on device or emulator. Check touch, bottom sheet, rotation, background and resume. Record toolchain and reproducible clean build instructions. |
 
 M1-01 and M1-02 passed 3 Python tests and 9 portable C# checks. Windows and Android builds passed. The experiment uses isolated data and a simulated clock. M1-03 now validates compiler output and staged updates. Keep portable tests independent of MAUI. Simulated playback cannot pass narration acceptance.
