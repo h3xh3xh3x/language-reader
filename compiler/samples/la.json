@@ -1,0 +1,297 @@
+{
+  "workId": "book-handover-la",
+  "editionId": "course-original",
+  "revision": 1,
+  "language": "la",
+  "title": "Liber sorori",
+  "rights": {
+    "provenance": "Original course sample",
+    "terms": "Repository development and testing",
+    "attribution": "Language Reader project",
+    "approval": "development-only",
+    "resources": [
+      "variants/base/01.json",
+      "variants/past/01.json",
+      "alignments.json",
+      "lexicon.json",
+      "practice/01.json"
+    ]
+  },
+  "base": [
+    {
+      "id": "la.s1",
+      "scene": "handover",
+      "text": "Iulia sorori librum dat.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            5
+          ],
+          "sense": "la.Iulia.1",
+          "features": {
+            "Case": "Nom",
+            "Number": "Sing"
+          },
+          "head": "t4",
+          "rel": "nsubj",
+          "why": "The nominative marks the giver."
+        },
+        {
+          "id": "t2",
+          "range": [
+            6,
+            12
+          ],
+          "sense": "la.soror.1",
+          "features": {
+            "Case": "Dat",
+            "Number": "Sing"
+          },
+          "head": "t4",
+          "rel": "iobj",
+          "why": "The dative marks the recipient."
+        },
+        {
+          "id": "t3",
+          "range": [
+            13,
+            19
+          ],
+          "sense": "la.liber.1",
+          "features": {
+            "Case": "Acc",
+            "Number": "Sing"
+          },
+          "head": "t4",
+          "rel": "obj",
+          "why": "The accusative marks the thing given."
+        },
+        {
+          "id": "t4",
+          "range": [
+            20,
+            23
+          ],
+          "sense": "la.do.1",
+          "features": {
+            "Tense": "Pres",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "The present form describes the handover."
+        }
+      ]
+    },
+    {
+      "id": "la.s2",
+      "scene": "opening",
+      "text": "Soror librum aperit.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            5
+          ],
+          "sense": "la.soror.1",
+          "features": {
+            "Case": "Nom",
+            "Number": "Sing"
+          },
+          "head": "t3",
+          "rel": "nsubj",
+          "why": "The sister is now the subject."
+        },
+        {
+          "id": "t2",
+          "range": [
+            6,
+            12
+          ],
+          "sense": "la.liber.1",
+          "features": {
+            "Case": "Acc",
+            "Number": "Sing"
+          },
+          "head": "t3",
+          "rel": "obj",
+          "why": "The book is the object being opened."
+        },
+        {
+          "id": "t3",
+          "range": [
+            13,
+            19
+          ],
+          "sense": "la.aperio.1",
+          "features": {
+            "Tense": "Pres",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "The verb describes the opening."
+        }
+      ]
+    },
+    {
+      "id": "la.s3",
+      "scene": "reading",
+      "text": "Deinde legit.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            6
+          ],
+          "sense": "la.deinde.1",
+          "features": {},
+          "head": "t2",
+          "rel": "advmod",
+          "why": "The adverb places the reading after the opening."
+        },
+        {
+          "id": "t2",
+          "range": [
+            7,
+            12
+          ],
+          "sense": "la.lego.1",
+          "features": {
+            "Tense": "Pres",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "In this present-tense narrative the implied subject is the sister."
+        }
+      ]
+    }
+  ],
+  "past": [
+    {
+      "id": "la.s4",
+      "scene": "handover",
+      "text": "Iulia sorori librum dedit.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            5
+          ],
+          "sense": "la.Iulia.1",
+          "features": {
+            "Case": "Nom",
+            "Number": "Sing"
+          },
+          "head": "t4",
+          "rel": "nsubj",
+          "why": "The giver stays nominative."
+        },
+        {
+          "id": "t2",
+          "range": [
+            6,
+            12
+          ],
+          "sense": "la.soror.1",
+          "features": {
+            "Case": "Dat",
+            "Number": "Sing"
+          },
+          "head": "t4",
+          "rel": "iobj",
+          "why": "The recipient stays dative."
+        },
+        {
+          "id": "t3",
+          "range": [
+            13,
+            19
+          ],
+          "sense": "la.liber.1",
+          "features": {
+            "Case": "Acc",
+            "Number": "Sing"
+          },
+          "head": "t4",
+          "rel": "obj",
+          "why": "The book stays accusative."
+        },
+        {
+          "id": "t4",
+          "range": [
+            20,
+            25
+          ],
+          "sense": "la.do.1",
+          "features": {
+            "Tense": "Past",
+            "Aspect": "Perf",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "The perfect form places the completed handover in the past."
+        }
+      ]
+    }
+  ],
+  "alignments": [
+    {
+      "base": "la.s1",
+      "past": "la.s4",
+      "scene": "handover"
+    }
+  ],
+  "lexicon": {
+    "la.Iulia.1": {
+      "lemma": "Iulia",
+      "gloss": "Julia"
+    },
+    "la.soror.1": {
+      "lemma": "soror",
+      "gloss": "sister"
+    },
+    "la.liber.1": {
+      "lemma": "liber",
+      "gloss": "book"
+    },
+    "la.do.1": {
+      "lemma": "do",
+      "gloss": "give"
+    },
+    "la.aperio.1": {
+      "lemma": "aperio",
+      "gloss": "open"
+    },
+    "la.deinde.1": {
+      "lemma": "deinde",
+      "gloss": "then"
+    },
+    "la.lego.1": {
+      "lemma": "lego",
+      "gloss": "read"
+    }
+  },
+  "practice": [
+    {
+      "id": "la.transfer.1",
+      "scene": "new-recipient",
+      "prompt": "Which word is the recipient? Marcus amico epistulam dat.",
+      "accepted": [
+        "amico"
+      ],
+      "explanation": "Amico can also be ablative in other contexts. Here it is the dative recipient of dat."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Readpack 1.0 manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "minimumReader", "workId", "editionId", "revision", "language", "title", "files"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "minimumReader": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "workId": {"type": "string", "minLength": 1},
+    "editionId": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "language": {"type": "string", "minLength": 2},
+    "title": {"type": "string", "minLength": 1},
+    "files": {
+      "type": "object",
+      "required": ["rights.json", "variants/base/01.json", "variants/past/01.json", "alignments.json", "lexicon.json", "practice/01.json"],
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    }
+  },
+  "$defs": {
+    "passage": {"type": "array", "items": {"$ref": "#/$defs/sentence"}},
+    "sentence": {
+      "type": "object",
+      "required": ["id", "scene", "text", "tokens"],
+      "properties": {
+        "id": {"type": "string"},
+        "scene": {"type": "string"},
+        "text": {"type": "string"},
+        "tokens": {"type": "array", "items": {"$ref": "#/$defs/token"}}
+      }
+    },
+    "token": {
+      "type": "object",
+      "required": ["id", "range", "sense", "features", "head", "rel", "why"],
+      "properties": {
+        "id": {"type": "string"},
+        "range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+        "sense": {"type": "string"},
+        "features": {"type": "object", "additionalProperties": {"type": "string"}},
+        "head": {"type": ["string", "null"]},
+        "rel": {"type": "string"},
+        "why": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "workId": "book-handover-uk",
+  "editionId": "course-original",
+  "revision": 1,
+  "language": "uk",
+  "title": "Книжка для сестри",
+  "rights": {
+    "provenance": "Original course sample",
+    "terms": "Repository development and testing",
+    "attribution": "Language Reader project",
+    "approval": "development-only",
+    "resources": [
+      "variants/base/01.json",
+      "variants/past/01.json",
+      "alignments.json",
+      "lexicon.json",
+      "practice/01.json"
+    ]
+  },
+  "base": [
+    {
+      "id": "uk.s1",
+      "scene": "handover",
+      "text": "📚 Олена дає сестрі книжку.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            2,
+            7
+          ],
+          "sense": "uk.Олена.1",
+          "features": {
+            "Case": "Nom"
+          },
+          "head": "t2",
+          "rel": "nsubj",
+          "why": "The giver is the subject."
+        },
+        {
+          "id": "t2",
+          "range": [
+            8,
+            11
+          ],
+          "sense": "uk.давати.1",
+          "features": {
+            "Tense": "Pres",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "Present tense presents the handover as happening now."
+        },
+        {
+          "id": "t3",
+          "range": [
+            12,
+            18
+          ],
+          "sense": "uk.сестра.1",
+          "features": {
+            "Case": "Dat",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "iobj",
+          "why": "The dative marks the recipient."
+        },
+        {
+          "id": "t4",
+          "range": [
+            19,
+            25
+          ],
+          "sense": "uk.книжка.1",
+          "features": {
+            "Case": "Acc",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "obj",
+          "why": "The accusative marks the thing given."
+        }
+      ]
+    },
+    {
+      "id": "uk.s2",
+      "scene": "opening",
+      "text": "Сестра відкриває книжку.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            6
+          ],
+          "sense": "uk.сестра.1",
+          "features": {
+            "Case": "Nom",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "nsubj",
+          "why": "The person opening the book is the subject."
+        },
+        {
+          "id": "t2",
+          "range": [
+            7,
+            16
+          ],
+          "sense": "uk.відкривати.1",
+          "features": {
+            "Tense": "Pres",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "The verb describes what the sister is doing."
+        },
+        {
+          "id": "t3",
+          "range": [
+            17,
+            23
+          ],
+          "sense": "uk.книжка.1",
+          "features": {
+            "Case": "Acc",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "obj",
+          "why": "The book is the object being opened."
+        }
+      ]
+    },
+    {
+      "id": "uk.s3",
+      "scene": "reading",
+      "text": "Вона читає вголос.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            4
+          ],
+          "sense": "uk.вона.1",
+          "features": {
+            "Case": "Nom",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "nsubj",
+          "why": "The pronoun refers to the sister."
+        },
+        {
+          "id": "t2",
+          "range": [
+            5,
+            10
+          ],
+          "sense": "uk.читати.1",
+          "features": {
+            "Tense": "Pres",
+            "Person": "3",
+            "Number": "Sing"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "The verb describes the sister's action."
+        },
+        {
+          "id": "t3",
+          "range": [
+            11,
+            17
+          ],
+          "sense": "uk.вголос.1",
+          "features": {},
+          "head": "t2",
+          "rel": "advmod",
+          "why": "The adverb describes how she reads."
+        }
+      ]
+    }
+  ],
+  "past": [
+    {
+      "id": "uk.s4",
+      "scene": "handover",
+      "text": "Олена дала сестрі книжку.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            0,
+            5
+          ],
+          "sense": "uk.Олена.1",
+          "features": {
+            "Case": "Nom"
+          },
+          "head": "t2",
+          "rel": "nsubj",
+          "why": "The giver is still the subject."
+        },
+        {
+          "id": "t2",
+          "range": [
+            6,
+            10
+          ],
+          "sense": "uk.дати.1",
+          "features": {
+            "Tense": "Past",
+            "Gender": "Fem",
+            "Number": "Sing",
+            "Aspect": "Perf"
+          },
+          "head": null,
+          "rel": "root",
+          "why": "The feminine past form presents the handover as completed."
+        },
+        {
+          "id": "t3",
+          "range": [
+            11,
+            17
+          ],
+          "sense": "uk.сестра.1",
+          "features": {
+            "Case": "Dat",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "iobj",
+          "why": "The recipient stays dative."
+        },
+        {
+          "id": "t4",
+          "range": [
+            18,
+            24
+          ],
+          "sense": "uk.книжка.1",
+          "features": {
+            "Case": "Acc",
+            "Number": "Sing"
+          },
+          "head": "t2",
+          "rel": "obj",
+          "why": "The book stays accusative."
+        }
+      ]
+    }
+  ],
+  "alignments": [
+    {
+      "base": "uk.s1",
+      "past": "uk.s4",
+      "scene": "handover"
+    }
+  ],
+  "lexicon": {
+    "uk.Олена.1": {
+      "lemma": "Олена",
+      "gloss": "Olena"
+    },
+    "uk.давати.1": {
+      "lemma": "давати",
+      "gloss": "give"
+    },
+    "uk.сестра.1": {
+      "lemma": "сестра",
+      "gloss": "sister"
+    },
+    "uk.книжка.1": {
+      "lemma": "книжка",
+      "gloss": "book"
+    },
+    "uk.відкривати.1": {
+      "lemma": "відкривати",
+      "gloss": "open"
+    },
+    "uk.вона.1": {
+      "lemma": "вона",
+      "gloss": "she"
+    },
+    "uk.читати.1": {
+      "lemma": "читати",
+      "gloss": "read"
+    },
+    "uk.вголос.1": {
+      "lemma": "вголос",
+      "gloss": "aloud"
+    },
+    "uk.дати.1": {
+      "lemma": "дати",
+      "gloss": "give"
+    }
+  },
+  "practice": [
+    {
+      "id": "uk.transfer.1",
+      "scene": "new-recipient",
+      "prompt": "Fill in the recipient using брат (brother): Марко дає ___ листа.",
+      "accepted": [
+        "брату",
+        "братові"
+      ],
+      "explanation": "Both forms are dative singular and identify the recipient."
+    }
+  ]
+}
