@@ -66,6 +66,11 @@ try
         JsonEdit(files, basePath, node => node[0]!["text"] = "🦉" + node[0]!["text"]!.GetValue<string>());
     });
     Reject("truncated WAV", files => { AddAudio(files); files["media/base.wav"] = files["media/base.wav"][..^1]; });
+    Reject("corrupt media hash", AddAudio, (zip, _) => {
+        using var wav = zip.GetEntry("media/base.wav")!.Open();
+        wav.Position = 44;
+        wav.WriteByte(1);
+    });
 
     using (var update = Change(files => {
         JsonEdit(files, basePath, node => {
@@ -91,6 +96,9 @@ try
         Check(corrected.Audio?.Cues[0].SentenceId == "corrected", "Typed audio");
         using var wav = store.OpenAudio(corrected);
         Check(wav is { Length: > 44 }, "Open installed audio");
+        update.Position = 0;
+        var freshStore = new ReadpackStore(Path.Combine(root, "fresh"));
+        Check(freshStore.Install(update).Revision == corrected.Revision, "Fresh install with remaps");
     }
 
     using (var oldVersion = File.OpenRead(Path.Combine(root, "uk.readpack")))
@@ -113,6 +121,9 @@ try
     Check(reopened.ResolveBookmark(stable) == stable with { Revision = uk.Revision + 1 }, "Stable bookmark");
     var unresolved = bookmark with { SentenceId = uk.Variants["base"].Sentences[2].Id };
     Check(reopened.ResolveBookmark(unresolved) == unresolved, "Unresolved bookmark retained");
+    using (var skipped = Change(files => AddRemaps(files, "unseen-predecessor-id", sentenceId),
+        revision: uk.Revision + 3))
+        Check(reopened.Install(skipped).Revision == uk.Revision + 3, "Skipped revision with remaps");
     Check(!Directory.EnumerateFiles(storage, "*.stage", SearchOption.AllDirectories).Any(), "Stage cleanup");
     Console.WriteLine("Compiler round trips, malformed packages, audio, activation, and bookmarks passed.");
 
@@ -136,7 +147,7 @@ try
     }
 
     MemoryStream Change(Action<Dictionary<string, byte[]>> edit,
-        Action<ZipArchive, Dictionary<string, byte[]>>? alterZip = null, bool refresh = true)
+        Action<ZipArchive, Dictionary<string, byte[]>>? alterZip = null, bool refresh = true, int? revision = null)
     {
         using var original = ZipFile.OpenRead(Path.Combine(root, "uk.readpack"));
         var files = original.Entries.ToDictionary(entry => entry.FullName, entry => {
@@ -147,7 +158,7 @@ try
         });
         edit(files);
         JsonEdit(files, "manifest.json", node => {
-            node["revision"] = uk.Revision + 1;
+            node["revision"] = revision ?? uk.Revision + 1;
             if (refresh)
                 node["files"] = new JsonObject(files.Where(f => f.Key != "manifest.json")
                     .Select(f => KeyValuePair.Create<string, JsonNode?>(f.Key, JsonValue.Create(Hash(f.Value)))));

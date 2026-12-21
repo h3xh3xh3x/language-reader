@@ -14,13 +14,13 @@ The 1.0 reader accepts the compiler's six required resources, plus the optional 
 
 ## Bookmark remaps
 
-`remaps.json` maps a removed sentence ID from the previous locally installed revision to an existing sentence ID in the new revision. Keep IDs for unchanged sentences. Use explicit remaps when a correction changes the ID.
+`remaps.json` maps a removed sentence ID from the preceding revision to an existing sentence ID in the new revision. Keep IDs for unchanged sentences. Use explicit remaps when a correction changes the ID.
 
 ```json
 { "uk.s1-old": "uk.s1" }
 ```
 
-The store walks installed revisions in order to resolve bookmarks. If a sentence disappears without a valid remap, the bookmark retains its original revision and ID.
+The store always checks remap targets and checks source IDs when the preceding revision is installed. Fresh installs and upgrades across a revision gap can carry remaps from an unseen predecessor. The store walks installed revisions in order to resolve bookmarks. If a sentence disappears without a valid remap, the bookmark retains its original revision and ID.
 
 ## Optional narration
 

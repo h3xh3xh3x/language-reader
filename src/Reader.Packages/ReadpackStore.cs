@@ -40,9 +40,9 @@ public sealed class ReadpackStore(string root) : IBookStore
                 FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             var previous = Open(book.WorkId, book.EditionId);
             Require(previous is null || book.Revision > previous.Revision, "Revision must advance.");
-            if (book.SentenceRemaps.Count > 0)
+            if (previous is not null && book.Revision - previous.Revision == 1)
             {
-                Require(previous is not null && book.SentenceRemaps.Keys.All(id => HasSentence(previous, id)),
+                Require(book.SentenceRemaps.Keys.All(id => HasSentence(previous, id)),
                     "Remap source is absent from the previous revision.");
             }
             File.Move(stagingPath, RevisionPath(directory, book.Revision));
