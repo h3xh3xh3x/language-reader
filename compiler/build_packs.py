@@ -103,7 +103,9 @@ def build_pack(source, destination):
         "lexicon.json": encode(story["lexicon"]),
         "practice/01.json": encode(story["practice"]),
     }
-    rights = story["rights"]
+    rights = story.get("rights")
+    if not isinstance(rights, dict):
+        raise ValueError("rights must be an object")
     for field in ("provenance", "terms", "attribution", "approval"):
         if not nonempty_text(rights.get(field)):
             raise ValueError(f"missing or invalid rights {field}")

@@ -53,6 +53,7 @@ class PackTests(unittest.TestCase):
                 base="absent", past="absent", scene=None
             ),
             "empty provenance": lambda story: story["rights"].update(provenance=""),
+            "null rights": lambda story: story.update(rights=None),
             "missing approval": lambda story: story["rights"].pop("approval"),
             "incomplete rights": lambda story: story["rights"]["resources"].pop(),
             "empty answers": lambda story: story["practice"][0].update(accepted=[]),
