@@ -14,7 +14,7 @@
 | M1-06 | Grading and content integrated · UI claimed · agent/m1-06-host | Test choice and typed practice, hints, partial explanations, verbatim alternatives, брату and братові, ambiguous Latin and return to passage. |
 | M1-07 | Storage integrated · 18df10d · host wiring · agent/m1-06-host | Persist private SQLite profile, settings, bookmarks, attempts and schedules atomically. Test restart, duplicate event IDs, assisted retries, separate skill modes and transfer to a new scene. |
 | M1-08 | [Fixture ready](tools/acceptance/README.md) · runtime pending | Windows acceptance on named hardware with 5,000 words, 100% and 200% scale, combining marks, keyboard, IME, copy and screen reader. Measure cached lookup under 100 ms and drift under 150 ms as proposed targets. |
-| M1-09 | Device pending · no AVD or connected device | Android smoke test with same packs on device or emulator. Check touch, bottom sheet, rotation, background and resume. Record toolchain and reproducible clean build instructions. |
+| M1-09 | Android device unavailable · shared verification · Terra Light · agent/m1-09-smoke | Android smoke test with same packs on device or emulator. Check touch, bottom sheet, rotation, background and resume. Record toolchain and reproducible clean build instructions. |
 
 M1-01 and M1-02 passed 3 Python tests and 9 portable C# checks. Windows and Android builds passed. The experiment uses isolated data and a simulated clock. M1-03 now validates compiler output and staged updates. Keep portable tests independent of MAUI. Simulated playback cannot pass narration acceptance.
 
