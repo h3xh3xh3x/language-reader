@@ -1,0 +1,26 @@
+{
+  "track": "media/base.wav",
+  "variant": "base",
+  "voice": "Synthetic Latin (eSpeak NG)",
+  "durationMs": 4781,
+  "cues": [
+    {
+      "sentence": "la.s1",
+      "startMs": 0,
+      "endMs": 1999,
+      "textSha256": "35023711f14963a8ff95d4d2b3689c2a8dd9e0a3802d634943ba932985e2a71b"
+    },
+    {
+      "sentence": "la.s2",
+      "startMs": 1999,
+      "endMs": 3684,
+      "textSha256": "0251b1fb8954d908a477e191c44675feec581273e7424e938655e75c9741b3da"
+    },
+    {
+      "sentence": "la.s3",
+      "startMs": 3684,
+      "endMs": 4781,
+      "textSha256": "7fe7998add6a6e7c723b61bcbdce28961e748d3f553acf32b0667d83f81cfc67"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "base": [
+    {
+      "id": "uk.s1",
+      "scene": "handover",
+      "text": "📚 Олена дає сестрі книжку.",
+      "tokens": [
+        {
+          "id": "t1",
+          "range": [
+            2,
+            7
+          ],
+          "head": "missing",
+          "sense": "uk.olena.1",
+          "features": {
+            "Case": "Nom"
+          },
+          "rel": "nsubj",
+          "why": "The giver is the subject."
+        }
+      ]
+    },
+    {
+      "id": "uk.s2",
+      "scene": "opening",
+      "text": "Сестра відкриває книжку.",
+      "tokens": []
+    },
+    {
+      "id": "uk.s3",
+      "scene": "reading",
+      "text": "Вона читає вголос.",
+      "tokens": []
+    }
+  ],
+  "past": [
+    {
+      "id": "uk.s4",
+      "scene": "handover",
+      "text": "Олена дала сестрі книжку.",
+      "tokens": []
+    }
+  ]
+}

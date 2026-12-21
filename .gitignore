@@ -1,0 +1,10 @@
+.worktrees/
+bin/
+obj/
+.vs/
+__pycache__/
+*.pyc
+.env
+*.user
+TestResults/
+/out/

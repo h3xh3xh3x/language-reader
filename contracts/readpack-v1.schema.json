@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Readpack 1.0 manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "minimumReader", "workId", "editionId", "revision", "language", "title", "files"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "minimumReader": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "workId": {"type": "string", "minLength": 1},
+    "editionId": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "language": {"type": "string", "minLength": 2},
+    "title": {"type": "string", "minLength": 1},
+    "files": {
+      "type": "object",
+      "required": ["rights.json", "variants/base/01.json", "variants/past/01.json", "alignments.json", "lexicon.json", "practice/01.json"],
+      "dependentRequired": {"media/base.wav": ["cues/base.json"], "cues/base.json": ["media/base.wav"]},
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    }
+  },
+  "$defs": {
+    "passage": {"type": "array", "items": {"$ref": "#/$defs/sentence"}},
+    "sentence": {
+      "type": "object",
+      "required": ["id", "scene", "text", "tokens"],
+      "properties": {
+        "id": {"type": "string"},
+        "scene": {"type": "string"},
+        "text": {"type": "string"},
+        "tokens": {"type": "array", "items": {"$ref": "#/$defs/token"}}
+      }
+    },
+    "token": {
+      "type": "object",
+      "required": ["id", "range", "sense", "features", "head", "rel", "why"],
+      "properties": {
+        "id": {"type": "string"},
+        "range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+        "sense": {"type": "string"},
+        "features": {"type": "object", "additionalProperties": {"type": "string"}},
+        "head": {"type": ["string", "null"]},
+        "rel": {"type": "string"},
+        "why": {"type": "string"}
+      }
+    },
+    "text": {"type": "string", "pattern": "\\S"},
+    "rights": {
+      "type": "object",
+      "required": ["provenance", "terms", "attribution", "approval", "resources"],
+      "properties": {
+        "provenance": {"$ref": "#/$defs/text"},
+        "terms": {"$ref": "#/$defs/text"},
+        "attribution": {"$ref": "#/$defs/text"},
+        "approval": {"$ref": "#/$defs/text"},
+        "resources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "alignments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["base", "past", "scene"],
+        "properties": {
+          "base": {"$ref": "#/$defs/text"},
+          "past": {"$ref": "#/$defs/text"},
+          "scene": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "lexicon": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["lemma", "gloss"],
+        "properties": {
+          "lemma": {"$ref": "#/$defs/text"},
+          "gloss": {"$ref": "#/$defs/text"},
+          "paradigm": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "narration": {
+      "type": "object",
+      "required": ["track", "variant", "voice", "durationMs", "cues"],
+      "properties": {
+        "track": {"const": "media/base.wav"},
+        "variant": {"const": "base"},
+        "voice": {"$ref": "#/$defs/text"},
+        "durationMs": {"type": "integer", "minimum": 1},
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/sentenceCue"}
+        }
+      }
+    },
+    "sentenceCue": {
+      "type": "object",
+      "required": ["sentence", "startMs", "endMs", "textSha256"],
+      "properties": {
+        "sentence": {"$ref": "#/$defs/text"},
+        "startMs": {"type": "integer", "minimum": 0},
+        "endMs": {"type": "integer", "minimum": 1},
+        "textSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "practice": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "scene", "prompt", "accepted", "explanation"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"},
+          "scene": {"$ref": "#/$defs/text"},
+          "prompt": {"$ref": "#/$defs/text"},
+          "accepted": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+          "hints": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+          "distractors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["answer", "explanation"],
+              "properties": {
+                "answer": {"$ref": "#/$defs/text"},
+                "explanation": {"$ref": "#/$defs/text"}
+              }
+            }
+          },
+          "explanation": {"$ref": "#/$defs/text"}
+        }
+      }
+    }
+  }
+}
