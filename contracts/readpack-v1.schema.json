@@ -15,6 +15,7 @@
     "files": {
       "type": "object",
       "required": ["rights.json", "variants/base/01.json", "variants/past/01.json", "alignments.json", "lexicon.json", "practice/01.json"],
+      "dependentRequired": {"media/base.wav": ["cues/base.json"], "cues/base.json": ["media/base.wav"]},
       "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
     }
   },
@@ -75,8 +76,34 @@
         "required": ["lemma", "gloss"],
         "properties": {
           "lemma": {"$ref": "#/$defs/text"},
-          "gloss": {"$ref": "#/$defs/text"}
+          "gloss": {"$ref": "#/$defs/text"},
+          "paradigm": {"$ref": "#/$defs/text"}
         }
+      }
+    },
+    "narration": {
+      "type": "object",
+      "required": ["track", "variant", "voice", "durationMs", "cues"],
+      "properties": {
+        "track": {"const": "media/base.wav"},
+        "variant": {"const": "base"},
+        "voice": {"$ref": "#/$defs/text"},
+        "durationMs": {"type": "integer", "minimum": 1},
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/sentenceCue"}
+        }
+      }
+    },
+    "sentenceCue": {
+      "type": "object",
+      "required": ["sentence", "startMs", "endMs", "textSha256"],
+      "properties": {
+        "sentence": {"$ref": "#/$defs/text"},
+        "startMs": {"type": "integer", "minimum": 0},
+        "endMs": {"type": "integer", "minimum": 1},
+        "textSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
       }
     },
     "practice": {

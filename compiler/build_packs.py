@@ -2,9 +2,11 @@
 
 import argparse
 import hashlib
+import io
 import json
 import pathlib
 import unicodedata
+import wave
 import zipfile
 
 
@@ -83,6 +85,8 @@ def validate(story):
     for sense in story["lexicon"].values():
         if not all(nonempty_text(sense.get(field)) for field in ("lemma", "gloss")):
             raise ValueError("missing or invalid lexicon lemma or gloss")
+        if "paradigm" in sense and not nonempty_text(sense["paradigm"]):
+            raise ValueError("invalid lexicon paradigm")
     for field in ("workId", "editionId", "language", "title"):
         if not nonempty_text(story.get(field)):
             raise ValueError(f"missing or invalid manifest {field}")
@@ -92,7 +96,43 @@ def validate(story):
         raise ValueError("manifest revision must be a positive integer")
 
 
-def build_pack(source, destination):
+def read_narration(folder, sentences):
+    audio = (folder / "base.wav").read_bytes()
+    metadata = json.loads((folder / "base.json").read_text(encoding="utf-8-sig"))
+    if (not isinstance(metadata, dict) or metadata.get("track") != "media/base.wav"
+            or metadata.get("variant") != "base" or not nonempty_text(metadata.get("voice"))
+            or not metadata["voice"].startswith("Synthetic ")):
+        raise ValueError("invalid synthetic base narration metadata")
+    try:
+        with wave.open(io.BytesIO(audio)) as wav:
+            frames = wav.getnframes()
+            pcm = wav.readframes(frames)
+            if (wav.getnchannels() != 1 or wav.getsampwidth() != 2
+                    or len(pcm) != frames * 2 or not any(pcm)):
+                raise ValueError("narration must contain non-silent 16-bit mono PCM")
+            duration = frames * 1000 // wav.getframerate()
+    except (EOFError, wave.Error) as error:
+        raise ValueError("invalid narration WAV") from error
+    if type(metadata.get("durationMs")) is not int or metadata["durationMs"] != duration:
+        raise ValueError("narration duration does not match WAV")
+    cues = metadata.get("cues")
+    if not isinstance(cues, list) or len(cues) != len(sentences):
+        raise ValueError("expected one narration cue per base sentence")
+    previous_end = 0
+    for cue, sentence in zip(cues, sentences):
+        if not isinstance(cue, dict) or cue.get("sentence") != sentence["id"]:
+            raise ValueError("narration cue sentence does not match base sentence order")
+        text_hash = hashlib.sha256(sentence["text"].encode("utf-8")).hexdigest()
+        if cue.get("textSha256") != text_hash:
+            raise ValueError(f"stale narration text for {sentence['id']}")
+        start, end = cue.get("startMs"), cue.get("endMs")
+        if type(start) is not int or type(end) is not int or not previous_end <= start < end <= duration:
+            raise ValueError(f"invalid narration cue range for {sentence['id']}")
+        previous_end = end
+    return audio, metadata
+
+
+def build_pack(source, destination, narration=None):
     story = json.loads(source.read_text(encoding="utf-8-sig"))
     validate(story)
     files = {
@@ -113,6 +153,17 @@ def build_pack(source, destination):
     if (not isinstance(resources, list) or not all(map(nonempty_text, resources))
             or sorted(resources) != sorted(set(files) - {"rights.json"})):
         raise ValueError("rights must list each content resource exactly once")
+    if narration is not None:
+        audio, metadata = read_narration(narration, story["base"])
+        files["media/base.wav"] = audio
+        files["cues/base.json"] = encode(metadata)
+        files["rights.json"] = encode({
+            **rights,
+            "provenance": f"{rights['provenance']}. Narration uses {metadata['voice']}.",
+            "terms": f"{rights['terms']}. Synthetic narration pronunciation review pending.",
+            "approval": "development-only",
+            "resources": resources + ["media/base.wav", "cues/base.json"],
+        })
     files["manifest.json"] = encode({
         "schemaVersion": "1.0",
         "minimumReader": "1.0",
@@ -136,9 +187,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=pathlib.Path)
     parser.add_argument("destination", type=pathlib.Path)
+    parser.add_argument("--narration", type=pathlib.Path, help="folder containing frozen base.wav and base.json")
     args = parser.parse_args()
     try:
-        build_pack(args.source, args.destination)
+        build_pack(args.source, args.destination, args.narration)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{error}\n")
 

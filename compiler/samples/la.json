@@ -256,31 +256,38 @@
   "lexicon": {
     "la.Iulia.1": {
       "lemma": "Iulia",
-      "gloss": "Julia"
+      "gloss": "Julia",
+      "paradigm": "Iulia (nominative), Iuliam (accusative)."
     },
     "la.soror.1": {
       "lemma": "soror",
-      "gloss": "sister"
+      "gloss": "sister",
+      "paradigm": "soror (nominative), sorori (dative)."
     },
     "la.liber.1": {
       "lemma": "liber",
-      "gloss": "book"
+      "gloss": "book",
+      "paradigm": "liber (nominative), librum (accusative)."
     },
     "la.do.1": {
       "lemma": "do",
-      "gloss": "give"
+      "gloss": "give",
+      "paradigm": "dat (third-person singular present), dedit (third-person singular perfect)."
     },
     "la.aperio.1": {
       "lemma": "aperio",
-      "gloss": "open"
+      "gloss": "open",
+      "paradigm": "aperire (infinitive), aperit (third-person singular present)."
     },
     "la.deinde.1": {
       "lemma": "deinde",
-      "gloss": "then"
+      "gloss": "then",
+      "paradigm": "Adverb with no inflection."
     },
     "la.lego.1": {
       "lemma": "lego",
-      "gloss": "read"
+      "gloss": "read",
+      "paradigm": "legere (infinitive), legit (third-person singular present in this sentence)."
     }
   },
   "practice": [

@@ -269,39 +269,48 @@
   "lexicon": {
     "uk.Олена.1": {
       "lemma": "Олена",
-      "gloss": "Olena"
+      "gloss": "Olena",
+      "paradigm": "Олена (nominative), Олену (accusative)."
     },
     "uk.давати.1": {
       "lemma": "давати",
-      "gloss": "give"
+      "gloss": "give",
+      "paradigm": "давати (infinitive), дає (third-person singular present)."
     },
     "uk.сестра.1": {
       "lemma": "сестра",
-      "gloss": "sister"
+      "gloss": "sister",
+      "paradigm": "сестра (nominative), сестрі (dative)."
     },
     "uk.книжка.1": {
       "lemma": "книжка",
-      "gloss": "book"
+      "gloss": "book",
+      "paradigm": "книжка (nominative), книжку (accusative)."
     },
     "uk.відкривати.1": {
       "lemma": "відкривати",
-      "gloss": "open"
+      "gloss": "open",
+      "paradigm": "відкривати (infinitive), відкриває (third-person singular present)."
     },
     "uk.вона.1": {
       "lemma": "вона",
-      "gloss": "she"
+      "gloss": "she",
+      "paradigm": "вона (nominative), її (accusative)."
     },
     "uk.читати.1": {
       "lemma": "читати",
-      "gloss": "read"
+      "gloss": "read",
+      "paradigm": "читати (infinitive), читає (third-person singular present)."
     },
     "uk.вголос.1": {
       "lemma": "вголос",
-      "gloss": "aloud"
+      "gloss": "aloud",
+      "paradigm": "Adverb with no inflection."
     },
     "uk.дати.1": {
       "lemma": "дати",
-      "gloss": "give"
+      "gloss": "give",
+      "paradigm": "дати (infinitive), дала (feminine singular past)."
     }
   },
   "practice": [

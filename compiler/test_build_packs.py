@@ -23,6 +23,8 @@ class PackTests(unittest.TestCase):
                     self.assertEqual(first.read_bytes(), second.read_bytes())
                     with zipfile.ZipFile(first) as pack:
                         manifest = json.loads(pack.read("manifest.json"))
+                        self.assertNotIn("media/base.wav", manifest["files"])
+                        self.assertNotIn("cues/base.json", manifest["files"])
                         self.assertEqual(manifest["schemaVersion"], "1.0")
                         self.assertEqual(manifest["language"], language)
                         self.assertEqual(
@@ -42,6 +44,43 @@ class PackTests(unittest.TestCase):
                         start, end = token["range"]
                         self.assertEqual(base[0]["text"][start:end], {"uk": "Олена", "la": "Iulia"}[language])
 
+    def test_frozen_narration_is_reproducible_and_bound_to_spoken_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            original = root / "original.readpack"
+            modified = root / "modified.readpack"
+            changed_source = root / "changed.json"
+            for language in ("uk", "la"):
+                with self.subTest(language=language):
+                    source = COMPILER / "samples" / f"{language}.json"
+                    narration = COMPILER.parent / "narration" / language
+                    build_pack(source, original, narration)
+                    build_pack(source, modified, narration)
+                    self.assertEqual(original.read_bytes(), modified.read_bytes())
+
+                    story = json.loads(source.read_text(encoding="utf-8"))
+                    next(iter(story["lexicon"].values()))["gloss"] = "Edited gloss"
+                    changed_source.write_text(json.dumps(story), encoding="utf-8")
+                    build_pack(changed_source, modified, narration)
+                    with zipfile.ZipFile(original) as first, zipfile.ZipFile(modified) as second:
+                        first_files = json.loads(first.read("manifest.json"))["files"]
+                        second_files = json.loads(second.read("manifest.json"))["files"]
+                        self.assertNotEqual(first_files["lexicon.json"], second_files["lexicon.json"])
+                        rights = json.loads(first.read("rights.json"))
+                        self.assertEqual(rights["approval"], "development-only")
+                        self.assertEqual(set(rights["resources"]), set(first_files) - {"rights.json"})
+                        self.assertEqual(first.read("media/base.wav"), (narration / "base.wav").read_bytes())
+                        for resource in ("media/base.wav", "cues/base.json"):
+                            self.assertEqual(first_files[resource], hashlib.sha256(first.read(resource)).hexdigest())
+                            self.assertEqual(first_files[resource], second_files[resource])
+
+                    story["base"][0]["text"] += "!"
+                    changed_source.write_text(json.dumps(story), encoding="utf-8")
+                    previous = modified.read_bytes()
+                    with self.assertRaisesRegex(ValueError, "stale narration text"):
+                        build_pack(changed_source, modified, narration)
+                    self.assertEqual(modified.read_bytes(), previous)
+
     def test_invalid_metadata_annotations_and_practice(self):
         sample = COMPILER / "samples" / "uk.json"
         cases = {
@@ -58,6 +97,7 @@ class PackTests(unittest.TestCase):
             "incomplete rights": lambda story: story["rights"]["resources"].pop(),
             "empty answers": lambda story: story["practice"][0].update(accepted=[]),
             "empty explanation": lambda story: story["practice"][0].update(explanation=" "),
+            "empty paradigm": lambda story: next(iter(story["lexicon"].values())).update(paradigm=" "),
             "seen contrast scene": lambda story: (
                 story["past"].append({"id": "contrast-only", "scene": "new-recipient",
                                       "text": "Contrast only.", "tokens": []})
