@@ -8,15 +8,15 @@
 |---|---|---|
 | M1-01 | Done · b87bb80 · [compiler checks](compiler/README.md) | Start with Python tests. Compile original Ukrainian and Latin stories into deterministic packs. Version the minimal schema, rights and fixtures. Include 3–5 sentences, contrast and unseen item per language. |
 | M1-02 | Integrated · 8cb0216 · [manual checks pending](experiments/NativeText/README.md) | Standalone native Windows experiment. Select a word independently of the audio clock, highlight cues, preserve flowing text and copy. Try Android build. |
-| M1-03 | Claimed · Sol Medium · agent/m1-03-import | Test C# import against actual compiler output. Mutate valid archives and refresh entry hashes to isolate malformed references. Reject escaping paths, links, collisions, oversized entries, corrupt hashes, invalid cues and dangling IDs. Stage updates, retain readable prior revisions and remap bookmarks. |
+| M1-03 | Done · 427e74c · [checks](docs/readpack-import.md) | Test C# import against actual compiler output. Mutate valid archives and refresh entry hashes to isolate malformed references. Reject escaping paths, links, collisions, oversized entries, corrupt hashes, invalid cues and dangling IDs. Stage updates, retain readable prior revisions and remap bookmarks. |
 | M1-04 | Open | Connect import and offline reading to MVVM. Inspect contextual gloss, rule and paradigm. Compare aligned events, pause and seek by scene. Restore selection and follow state independently. |
 | M1-05 | Assets integrated · compiler claimed · Sol Light · agent/m1-05-narrated | Add labeled narration for both stories and track-specific cues. Verify real play, seek, replay, speed, stale events and resume. Gloss edits preserve recording hashes. |
-| M1-06 | Open | Test choice and typed practice, hints, partial explanations, verbatim alternatives, брату and братові, ambiguous Latin and return to passage. |
+| M1-06 | Grading claimed · Sol Light · agent/m1-06-practice | Test choice and typed practice, hints, partial explanations, verbatim alternatives, брату and братові, ambiguous Latin and return to passage. |
 | M1-07 | Open | Persist private SQLite profile, settings, bookmarks, attempts and schedules atomically. Test restart, duplicate event IDs, assisted retries, separate skill modes and transfer to a new scene. |
 | M1-08 | Open | Windows acceptance on named hardware with 5,000 words, 100% and 200% scale, combining marks, keyboard, IME, copy and screen reader. Measure cached lookup under 100 ms and drift under 150 ms as proposed targets. |
 | M1-09 | Open | Android smoke test with same packs on device or emulator. Check touch, bottom sheet, rotation, background and resume. Record toolchain and reproducible clean build instructions. |
 
-M1-01 and M1-02 passed 3 Python tests and 9 portable C# checks. Windows and Android builds passed. The experiment uses isolated data and a simulated clock. M1-03 is next. Keep portable tests independent of MAUI. Simulated playback cannot pass narration acceptance.
+M1-01 and M1-02 passed 3 Python tests and 9 portable C# checks. Windows and Android builds passed. The experiment uses isolated data and a simulated clock. M1-03 now validates compiler output and staged updates. Keep portable tests independent of MAUI. Simulated playback cannot pass narration acceptance.
 
 ## Subsequent milestones
 
