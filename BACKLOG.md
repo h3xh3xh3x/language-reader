@@ -7,7 +7,7 @@
 | ID | Status / owner | Deliverable and acceptance |
 |---|---|---|
 | M1-01 | Done · b87bb80 · [compiler checks](compiler/README.md) | Start with Python tests. Compile original Ukrainian and Latin stories into deterministic packs. Version the minimal schema, rights and fixtures. Include 3–5 sentences, contrast and unseen item per language. |
-| M1-02 | Claimed · Sol Light · agent/m1-02-native | Standalone native Windows experiment. Select a word independently of the audio clock, highlight cues, preserve flowing text and copy. Try Android build. |
+| M1-02 | Integrated · 8cb0216 · [manual checks pending](experiments/NativeText/README.md) | Standalone native Windows experiment. Select a word independently of the audio clock, highlight cues, preserve flowing text and copy. Try Android build. |
 | M1-03 | Open | Test C# import against actual compiler output. Mutate valid archives and refresh entry hashes to isolate malformed references. Reject escaping paths, links, collisions, oversized entries, corrupt hashes, invalid cues and dangling IDs. Stage updates, retain readable prior revisions and remap bookmarks. |
 | M1-04 | Open | Connect import and offline reading to MVVM. Inspect contextual gloss, rule and paradigm. Compare aligned events, pause and seek by scene. Restore selection and follow state independently. |
 | M1-05 | Open | Add labeled narration for both stories and track-specific cues. Verify real play, seek, replay, speed, stale events and resume. Gloss edits preserve recording hashes. |
@@ -16,7 +16,7 @@
 | M1-08 | Open | Windows acceptance on named hardware with 5,000 words, 100% and 200% scale, combining marks, keyboard, IME, copy and screen reader. Measure cached lookup under 100 ms and drift under 150 ms as proposed targets. |
 | M1-09 | Open | Android smoke test with same packs on device or emulator. Check touch, bottom sheet, rotation, background and resume. Record toolchain and reproducible clean build instructions. |
 
-Start 01 and 02 independently. The experiment uses isolated data until 03 connects the shared format. Keep portable tests independent of MAUI. Simulated playback cannot pass narration acceptance.
+M1-01 and M1-02 passed 3 Python tests and 9 portable C# checks. Windows and Android builds passed. The experiment uses isolated data and a simulated clock. M1-03 is next. Keep portable tests independent of MAUI. Simulated playback cannot pass narration acceptance.
 
 ## Subsequent milestones
 
