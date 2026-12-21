@@ -24,6 +24,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <ProjectReference Include="../Reader.Packages/Reader.Packages.csproj" />
+    <ProjectReference Include="../Reader.Storage/Reader.Storage.csproj" />
     <MauiAsset Include="../../out/uk-narrated.readpack" LogicalName="uk-narrated.readpack" />
     <MauiAsset Include="../../out/la-narrated.readpack" LogicalName="la-narrated.readpack" />
   </ItemGroup>

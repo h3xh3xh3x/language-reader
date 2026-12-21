@@ -27,3 +27,7 @@ The store always checks remap targets and checks source IDs when the preceding r
 ## Optional narration
 
 Supply both `media/base.wav` and `cues/base.json` for base-variant narration. Use little-endian PCM WAV with one or two channels and an integer sample rate from 8 to 192 kHz. The duration in milliseconds is the PCM data size times 1000 divided by bytes per second, rounded down. The cue file declares `track` as `media/base.wav`, `variant` as `base`, a nonblank `voice`, an integer `durationMs`, and a `cues` array. Include one cue per base sentence in reading order. Each cue has its `sentence` ID, inclusive `startMs`, exclusive `endMs`, and lowercase `textSha256` of the exact UTF-8 sentence text. Cues can have gaps and must stay within the track duration. The text hash lets imports reject stale cues when spoken text changes.
+
+## Optional practice feedback
+
+Each practice item may include `hints` as an ordered array of nonblank strings and `distractors` as an array of objects with a nonblank `answer` and `explanation`. Omitted arrays are empty, so previously compiled packs still import.

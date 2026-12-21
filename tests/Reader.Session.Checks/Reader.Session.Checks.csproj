@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Reader.Packages/Reader.Packages.csproj" />
+    <ProjectReference Include="../../src/Reader.Storage/Reader.Storage.csproj" />
   </ItemGroup>
 </Project>

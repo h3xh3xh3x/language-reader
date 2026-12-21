@@ -33,6 +33,9 @@
         <Button Text="Ukrainian sample" Command="{Binding OpenUkrainian}" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
         <Button Text="Latin sample" Command="{Binding OpenLatin}" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
         <Button Text="Import book" Command="{Binding Import}" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
+        <Picker x:Name="LibraryPicker" Title="Library" IsVisible="False" IsEnabled="{Binding CanOpen}"
+                MinimumWidthRequest="100" Margin="0,0,6,4" SelectedIndexChanged="OnLibraryChanged"
+                SemanticProperties.Description="Open an installed edition" />
       </FlexLayout>
       <Label x:Name="Status" TextColor="#9A3528" IsVisible="False" />
     </VerticalStackLayout>
@@ -60,8 +63,9 @@
               <FlexLayout Wrap="Wrap" AlignItems="Center">
                 <Button Text="Inspect next word" Command="{Binding InspectNext}" Margin="0,0,10,4" />
                 <Label Text="Text size" VerticalOptions="Center" Margin="0,0,4,4" />
-                <Slider x:Name="ReadingSize" Minimum="18" Maximum="44" Value="26" WidthRequest="106"
+                <Slider x:Name="ReadingSize" Minimum="18" Maximum="52" Value="26" WidthRequest="106"
                         MinimumTrackColor="#496656" ThumbColor="#496656" ValueChanged="OnSizeChanged"
+                        DragStarted="OnSizeDragStarted" DragCompleted="OnSizeDragCompleted"
                         SemanticProperties.Description="Reading text size" />
               </FlexLayout>
             </VerticalStackLayout>
@@ -88,6 +92,38 @@
         </VerticalStackLayout>
       </VerticalStackLayout>
     </ScrollView>
+    <ScrollView Grid.Row="1" x:Name="PracticeScroll" IsVisible="False">
+      <VerticalStackLayout Padding="0,16,0,12" Spacing="12">
+        <Label Text="Practice" FontSize="32" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level2" />
+        <Border>
+          <VerticalStackLayout Spacing="12">
+            <Label x:Name="PracticePrompt" FontSize="22" />
+            <FlexLayout Wrap="Wrap" AlignItems="Center">
+              <Picker x:Name="PracticeModePicker" Title="Answer mode" MinimumWidthRequest="150" Margin="0,0,8,4"
+                      SelectedIndexChanged="OnPracticeModeChanged" SemanticProperties.Description="Answer mode" />
+              <Button x:Name="HintButton" Text="Show hint" Command="{Binding RevealHint}" Margin="0,0,8,4" />
+            </FlexLayout>
+            <Label x:Name="PracticeHint" TextColor="#42574B" />
+            <Picker x:Name="PracticeChoices" Title="Choose an answer" SelectedIndexChanged="OnPracticeInputChanged"
+                    SemanticProperties.Description="Choose an answer" />
+            <Entry x:Name="PracticeEntry" TextColor="#24332D" BackgroundColor="#FFFFFF" Placeholder="Type your answer"
+                   IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" ReturnType="Done"
+                   TextChanged="OnPracticeInputChanged" Completed="OnSubmitPractice"
+                   SemanticProperties.Description="Type your answer" />
+            <FlexLayout Wrap="Wrap" AlignItems="Center">
+              <Button x:Name="SubmitPractice" Text="Check answer" Clicked="OnSubmitPractice" Margin="0,0,8,4" />
+              <Button x:Name="SavePractice" Text="Retry saving" Command="{Binding RetrySave}" Margin="0,0,8,4" />
+              <Button x:Name="ReturnReading" Text="Return to reading" Command="{Binding ReturnToReading}" Margin="0,0,8,4" />
+            </FlexLayout>
+            <VerticalStackLayout x:Name="FeedbackPanel" Padding="0,6" Spacing="4">
+              <Label x:Name="FeedbackTitle" FontAttributes="Bold" FontSize="18" SemanticProperties.HeadingLevel="Level3" />
+              <Label x:Name="FeedbackText" />
+              <Label x:Name="ExpectedAnswer" TextColor="#42574B" />
+            </VerticalStackLayout>
+          </VerticalStackLayout>
+        </Border>
+      </VerticalStackLayout>
+    </ScrollView>
     <Border x:Name="Player" Grid.Row="2" IsVisible="False" Padding="10,5" BackgroundColor="#E7EBDD">
       <VerticalStackLayout Spacing="2">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -105,6 +141,7 @@
           <Button x:Name="Follow" Text="Following" Command="{Binding ToggleFollow}" Margin="0,0,5,3" />
           <Picker x:Name="Speed" Title="Speed" MinimumWidthRequest="74"
                   SemanticProperties.Description="Playback speed" SelectedIndexChanged="OnSpeedChanged" />
+          <Button x:Name="StartPractice" Text="Practice" Command="{Binding StartPractice}" Margin="5,0,0,3" />
         </FlexLayout>
       </VerticalStackLayout>
     </Border>

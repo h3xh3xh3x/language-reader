@@ -55,12 +55,18 @@ public sealed class PracticeSession
             .DistinctBy(Normalize, StringComparer.Ordinal).ToArray();
         Random.Shared.Shuffle(choices.AsSpan());
         Choices = Array.AsReadOnly(choices);
+        HasDistractor = choices.Any(choice =>
+        {
+            var normalized = Normalize(choice);
+            return !normalizedAccepted.Contains(normalized) && normalized != verbatimTarget;
+        });
         Attempts = attempts.AsReadOnly();
     }
 
     public string Prompt => item.Prompt;
     public Bookmark ReturnBookmark { get; }
     public IReadOnlyList<string> Choices { get; }
+    public bool HasDistractor { get; }
     public IReadOnlyList<PracticeAttempt> Attempts { get; }
 
     public string? RevealHint() => hintsRevealed < hints.Length ? hints[hintsRevealed++] : null;

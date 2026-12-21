@@ -27,7 +27,19 @@ Choose a scene to navigate and seek. Tap a word or activate **Inspect next word*
 
 **Compare** shows the aligned sentence, or the whole corresponding scene when only the scene matches. **Read past version** and **Read original** pause audio and navigate by alignment. Only the original currently carries a track. Returning to it seeks to the aligned cue rather than reusing an offset. A scene without a corresponding passage displays that state and disables version switching.
 
-Pause and resume, backgrounding, and reopening a book in the same app window preserve the in-memory session. The session also exposes a snapshot for the profile integration. Restart persistence and the imported-edition library remain part of that later integration.
+The app opens the latest book on restart. **Library** reopens any edition the profile has previously visited, including imported editions. The private SQLite profile saves the book, variant, sentence, audio position, reading size, playback speed and follow setting. A revised edition keeps a stable or remapped sentence and starts with a fresh audio offset. Inspected words are restored when reopening a book in the same window.
+
+If a revision has no match for a saved sentence, the app opens a starting passage and keeps the previous bookmark until you explicitly choose a new reading position.
+
+## Practice
+
+Select **Practice** to pause the narration and open an unseen transfer item when one is available. Use the same prompt in choose or type mode and reveal authored hints one at a time. Feedback explains the submitted form. Returning to reading keeps the same sentence and paused audio position.
+
+Practice items without a distinct distractor use typed mode. Verbatim and ambiguity policies are available in the portable practice API. Installed readpack 1.0 items supply accepted forms, distractors and hints.
+
+Practice records the authored option for choice submissions. Typed answers stay in memory only for grading. Recognition and production use their own schedules. A failed write offers a retry using the original event ID.
+
+For automated Windows acceptance, launch the Debug build with `LANGUAGE_READER_SMOKE=1` in the launch environment. The app uses the fixed `smoke` child of its private data directory for both books and the profile. Keep the variable unset for ordinary reading. Release builds always use the standard private directory.
 
 ## Manual acceptance
 
@@ -37,4 +49,6 @@ Pause and resume, backgrounding, and reopening a book in the same app window pre
 - Select a word while playing and verify that the gloss changes and playback continues. Copy a phrase with punctuation and verify the text at different sizes. Click the emoji-adjacent Ukrainian word and check the expected surface. Check the control focus order and screen reader announcements.
 - Select the first scene, compare versions, switch to the past variant, and then switch back. Confirm the voice pauses and the base position returns to the aligned event. Check that the second scene displays the missing-comparison state.
 - Turn off follow, choose a scene, and verify the page stays put when playback advances. Re-enable follow and check that it moves with the active cue. Reopen the book in the same window and confirm that the selection, follow state and audio position are restored independently.
+- Start practice during playback and confirm the audio pauses. Reveal a hint, submit an authored distractor, switch to typed mode and submit an accepted answer. Confirm the feedback carries the same prompt and that returning to reading preserves the paused position.
+- Import a different edition, switch to a bundled sample, and reopen the imported edition through Library. Change the text size to 52, turn follow off, seek to a memorable position and close the window. Relaunch and confirm the edition, settings, sentence and audio position are restored.
 - On Android, test touch selection, rotation and background/resume on the same installation. Check actual audio and cue drift on a device. Windows and Android interaction and timing checks require manual acceptance.

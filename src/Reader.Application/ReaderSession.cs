@@ -6,11 +6,47 @@ public sealed record WordSelection(string SentenceId, string TokenId);
 
 public sealed record ReaderResume(
     string Variant, string SentenceId, int PositionMs, bool Follow,
-    WordSelection? BaseSelection, WordSelection? PastSelection);
+    WordSelection? BaseSelection, WordSelection? PastSelection)
+{
+    public static ReaderResume FromPosition(
+        BookRevision book, ReadingPosition? position, bool follow, IBookStore store, out bool unresolvedBookmark)
+    {
+        unresolvedBookmark = false;
+        if (position is null || position.Bookmark.WorkId != book.WorkId ||
+            position.Bookmark.EditionId != book.EditionId)
+            return new("base", book.Variants["base"].Sentences[0].Id, 0, follow, null, null);
+
+        var bookmark = position.Bookmark;
+        var sameRevision = bookmark.Revision == book.Revision;
+        var resolved = sameRevision ? bookmark : store.ResolveBookmark(bookmark);
+        var sentenceId = resolved.Revision == book.Revision ? resolved.SentenceId : bookmark.SentenceId;
+        var variant = book.Variants.Values.FirstOrDefault(version => version.Sentences.Any(line => line.Id == sentenceId));
+        var sameSentence = variant is not null;
+        unresolvedBookmark = !sameSentence;
+        variant ??= book.Variants.GetValueOrDefault(position.VariantId) ?? book.Variants["base"];
+        var audioMs = sameRevision && sameSentence && position.VariantId == variant.Id && book.Audio?.Variant == variant.Id
+            ? Math.Clamp(position.AudioPositionMs, 0, book.Audio.DurationMs)
+            : 0;
+        return new(variant.Id, sameSentence ? sentenceId : variant.Sentences[0].Id, audioMs, follow, null, null);
+    }
+}
 
 public sealed record WordInspection(
     string Surface, string Lemma, string Gloss, string Explanation, string? Paradigm,
     IReadOnlyDictionary<string, string> Features, string Relation, string? GoverningWord);
+
+public sealed class ReadingPositionWriter(IProfileStore? profile, bool unresolvedBookmark, bool readFailed)
+{
+    public bool UnresolvedBookmark { get; private set; } = unresolvedBookmark;
+
+    public void Save(ReadingPosition position, bool explicitNavigation)
+    {
+        if (profile is null || readFailed || UnresolvedBookmark && !explicitNavigation)
+            return;
+        profile.SavePosition(position);
+        UnresolvedBookmark = false;
+    }
+}
 
 public sealed class ReaderSession
 {
@@ -44,6 +80,8 @@ public sealed class ReaderSession
     public IReadOnlyList<Sentence> Passage => Sentences.Where(line => line.Scene == Scene).ToArray();
     public AudioTrack? Track => Book.Audio?.Variant == Variant ? Book.Audio : null;
     public WordInspection? Inspection => Describe(Variant == "base" ? baseSelection : pastSelection);
+    public ReadingPosition ReadingPosition =>
+        new(new Bookmark(Book.WorkId, Book.EditionId, Book.Revision, SentenceId), Variant, Track is null ? 0 : PositionMs);
 
     public ReaderResume Capture() => new(Variant, SentenceId, PositionMs, Follow, baseSelection, pastSelection);
 

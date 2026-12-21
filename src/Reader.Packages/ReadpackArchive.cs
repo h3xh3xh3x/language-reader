@@ -170,7 +170,17 @@ internal sealed class ReadpackArchive
             Require(practiceIds.Add(item.Id) && !scenes.Contains(item.Scene) && item.Accepted.Length > 0,
                 "Invalid transfer item.");
             RequireText(item.Accepted);
-            return new PracticeItem(item.Id, item.Scene, item.Prompt, Array.AsReadOnly(item.Accepted), item.Explanation);
+            RequireText(item.Hints);
+            foreach (var distractor in item.Distractors)
+            {
+                Require(distractor is not null, "Null practice distractor.");
+                RequireText(distractor.Answer, distractor.Explanation);
+            }
+            return new PracticeItem(item.Id, item.Scene, item.Prompt, Array.AsReadOnly(item.Accepted), item.Explanation)
+            {
+                Hints = Array.AsReadOnly(item.Hints),
+                Distractors = Array.AsReadOnly(item.Distractors),
+            };
         }).ToArray();
         Require(practice.Length > 0, "Missing transfer item.");
 
@@ -263,7 +273,11 @@ internal sealed class ReadpackArchive
     private sealed record SentenceData(string Id, string Scene, string Text, TokenData[] Tokens);
     private sealed record TokenData(string Id, int[] Range, string Sense, Dictionary<string, string> Features,
         string? Head, string Rel, string Why);
-    private sealed record PracticeData(string Id, string Scene, string Prompt, string[] Accepted, string Explanation);
+    private sealed record PracticeData(string Id, string Scene, string Prompt, string[] Accepted, string Explanation)
+    {
+        public string[] Hints { get; init; } = [];
+        public AuthoredDistractor[] Distractors { get; init; } = [];
+    }
     private sealed record AudioData(string Track, string Variant, string Voice, int DurationMs, CueData[] Cues);
     private sealed record CueData(string Sentence, int StartMs, int EndMs, string TextSha256);
 }

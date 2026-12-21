@@ -71,6 +71,13 @@ static void RunChecks(string repository)
         Reject("minimum reader", files => JsonEdit(files, "manifest.json", node => node["minimumReader"] = "1.1"));
         Reject("dangling head", files => JsonEdit(files, basePath, node => node[0]!["tokens"]![0]!["head"] = "missing"));
         Reject("dangling sense", files => JsonEdit(files, basePath, node => node[0]!["tokens"]![0]!["sense"] = "missing"));
+        Reject("null practice hints", files => JsonEdit(files, "practice/01.json", node => node[0]!["hints"] = null));
+        Reject("blank practice hint", files => JsonEdit(files, "practice/01.json", node =>
+            node[0]!["hints"] = new JsonArray(JsonValue.Create(" "))));
+        Reject("null distractor", files => JsonEdit(files, "practice/01.json", node =>
+            node[0]!["distractors"] = new JsonArray((JsonNode?)null)));
+        Reject("blank distractor explanation", files => JsonEdit(files, "practice/01.json", node =>
+            node[0]!["distractors"] = new JsonArray(new JsonObject { ["answer"] = "wrong", ["explanation"] = " " })));
         Reject("dangling alignment", files => JsonEdit(files, "alignments.json", node => node[0]!["base"] = "missing"));
         Reject("duplicate dictionary key", files => {
             var original = JsonNode.Parse(files["lexicon.json"])!.AsObject();

@@ -38,6 +38,7 @@ public interface IProfileStore
     void SaveSettings(ReaderSettings settings);
     ReadingPosition? GetPosition();
     ReadingPosition? GetPosition(string workId, string editionId);
+    IReadOnlyList<ReadingPosition> ListPositions();
     void SavePosition(ReadingPosition position);
     bool RecordAttempt(PracticeEvent practice);
     ReviewSchedule? GetSchedule(SkillKey skill);
