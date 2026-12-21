@@ -8,6 +8,8 @@ dotnet run --project tests/Reader.Packages.Checks
 
 The checks build both sample packs with the Python compiler, import the resulting archives, and exercise malformed copies with refreshed hashes. The core projects require no MAUI workload or external package.
 
+The built check executable can also run directly from its build directory. It finds the compiler by walking up from the executable and reports failures on stderr with exit code 1.
+
 `ReadpackStore.Install(Stream)` stages a package under its local app-data root and validates it before moving it into the immutable revision directory. The store keys editions by both work ID and edition ID and opens the highest installed revision by default. Sessions can pass an explicit revision to `IBookStore.Open` to pin it. Revisions must increase. The store keeps older archives readable and cleans the staging file when staging or validation fails.
 
 The 1.0 reader accepts the compiler's six required resources, plus the optional resources below. Add each optional file to both manifest hashes and rights resources. The store keeps the ZIP intact and reads entries in memory. It accepts the documented ASCII paths exactly and checks that entries are regular files with unique names. The maximum is 4 MiB per JSON entry, 48 MiB per WAV, 64 MiB of uncompressed content, and 65 MiB per archive. It accepts single-disk ZIP archives with a standard end-of-directory record. Hash verification checks integrity. Publisher authentication is a separate requirement for automatic downloads.
