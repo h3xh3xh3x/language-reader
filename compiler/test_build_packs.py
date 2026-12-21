@@ -42,6 +42,38 @@ class PackTests(unittest.TestCase):
                         start, end = token["range"]
                         self.assertEqual(base[0]["text"][start:end], {"uk": "Олена", "la": "Iulia"}[language])
 
+    def test_invalid_metadata_annotations_and_practice(self):
+        sample = COMPILER / "samples" / "uk.json"
+        cases = {
+            "zero revision": lambda story: story.update(revision=0),
+            "boolean revision": lambda story: story.update(revision=True),
+            "missing token explanation": lambda story: story["base"][0]["tokens"][0].pop("why"),
+            "fractional offset": lambda story: story["base"][0]["tokens"][0]["range"].__setitem__(0, 2.5),
+            "null alignment": lambda story: story["alignments"][0].update(
+                base="absent", past="absent", scene=None
+            ),
+            "empty provenance": lambda story: story["rights"].update(provenance=""),
+            "missing approval": lambda story: story["rights"].pop("approval"),
+            "incomplete rights": lambda story: story["rights"]["resources"].pop(),
+            "empty answers": lambda story: story["practice"][0].update(accepted=[]),
+            "empty explanation": lambda story: story["practice"][0].update(explanation=" "),
+            "seen contrast scene": lambda story: (
+                story["past"].append({"id": "contrast-only", "scene": "new-recipient",
+                                      "text": "Contrast only.", "tokens": []})
+            ),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            source = pathlib.Path(directory) / "invalid.json"
+            destination = pathlib.Path(directory) / "invalid.readpack"
+            for name, mutate in cases.items():
+                with self.subTest(name=name):
+                    story = json.loads(sample.read_text(encoding="utf-8"))
+                    mutate(story)
+                    source.write_text(json.dumps(story), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        build_pack(source, destination)
+                    self.assertFalse(destination.exists())
+
     def test_dangling_head_is_rejected_before_writing(self):
         with tempfile.TemporaryDirectory() as directory:
             source = COMPILER.parent / "contracts" / "fixtures" / "dangling-head.json"
