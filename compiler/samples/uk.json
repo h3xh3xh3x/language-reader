@@ -322,6 +322,11 @@
         "брату",
         "братові"
       ],
+      "hints": ["Find the person receiving the letter.", "Put брат in the dative singular."],
+      "distractors": [
+        {"answer": "брат", "explanation": "Брат is nominative here. Use the dative for the recipient."},
+        {"answer": "брата", "explanation": "Брата can be genitive or accusative. The recipient takes the dative."}
+      ],
       "explanation": "Both forms are dative singular and identify the recipient."
     }
   ]

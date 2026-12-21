@@ -2,12 +2,17 @@
 
 import argparse
 import hashlib
-import io
 import json
 import pathlib
+import struct
 import unicodedata
-import wave
 import zipfile
+
+
+MAX_MEDIA_BYTES = 48 * 1024 * 1024
+MAX_JSON_BYTES = 4 * 1024 * 1024
+MAX_CONTENT_BYTES = 64 * 1024 * 1024
+PCM_WAVE_HEADER = struct.Struct("<4sI4s4sIHHIIHH4sI")
 
 
 def encode(value):
@@ -82,6 +87,15 @@ def validate(story):
         answers = item.get("accepted")
         if not isinstance(answers, list) or not answers or not all(map(nonempty_text, answers)):
             raise ValueError("transfer item must contain accepted answers")
+        hints = item.get("hints", [])
+        if not isinstance(hints, list) or not all(map(nonempty_text, hints)):
+            raise ValueError("transfer item hints must be an array of nonblank strings")
+        distractors = item.get("distractors", [])
+        if not isinstance(distractors, list) or not all(
+            isinstance(choice, dict) and all(nonempty_text(choice.get(field)) for field in ("answer", "explanation"))
+            for choice in distractors
+        ):
+            raise ValueError("transfer item distractors must have an answer and explanation")
     for sense in story["lexicon"].values():
         if not all(nonempty_text(sense.get(field)) for field in ("lemma", "gloss")):
             raise ValueError("missing or invalid lexicon lemma or gloss")
@@ -96,23 +110,31 @@ def validate(story):
         raise ValueError("manifest revision must be a positive integer")
 
 
+def narration_duration(audio):
+    if not PCM_WAVE_HEADER.size < len(audio) <= MAX_MEDIA_BYTES:
+        raise ValueError("narration WAV must contain PCM and fit within 48 MiB")
+    (riff, riff_size, wave, fmt, fmt_size, encoding, channels, rate, byte_rate,
+     frame_size, bits, data, data_size) = PCM_WAVE_HEADER.unpack_from(audio)
+    if ((riff, wave, fmt, data) != (b"RIFF", b"WAVE", b"fmt ", b"data")
+            or riff_size != len(audio) - 8 or fmt_size != 16
+            or data_size != len(audio) - PCM_WAVE_HEADER.size or data_size % 2
+            or (encoding, channels, frame_size, bits) != (1, 1, 2, 16)
+            or not 8000 <= rate <= 192000 or byte_rate != 2 * rate):
+        raise ValueError("narration WAV must have a canonical 16-bit mono PCM header at 8–192 kHz")
+    if not any(memoryview(audio)[PCM_WAVE_HEADER.size:]):
+        raise ValueError("narration WAV must contain non-silent PCM")
+    return data_size * 1000 // byte_rate
+
+
 def read_narration(folder, sentences):
-    audio = (folder / "base.wav").read_bytes()
+    with (folder / "base.wav").open("rb") as stream:
+        audio = stream.read(MAX_MEDIA_BYTES + 1)
+    duration = narration_duration(audio)
     metadata = json.loads((folder / "base.json").read_text(encoding="utf-8-sig"))
     if (not isinstance(metadata, dict) or metadata.get("track") != "media/base.wav"
             or metadata.get("variant") != "base" or not nonempty_text(metadata.get("voice"))
             or not metadata["voice"].startswith("Synthetic ")):
         raise ValueError("invalid synthetic base narration metadata")
-    try:
-        with wave.open(io.BytesIO(audio)) as wav:
-            frames = wav.getnframes()
-            pcm = wav.readframes(frames)
-            if (wav.getnchannels() != 1 or wav.getsampwidth() != 2
-                    or len(pcm) != frames * 2 or not any(pcm)):
-                raise ValueError("narration must contain non-silent 16-bit mono PCM")
-            duration = frames * 1000 // wav.getframerate()
-    except (EOFError, wave.Error) as error:
-        raise ValueError("invalid narration WAV") from error
     if type(metadata.get("durationMs")) is not int or metadata["durationMs"] != duration:
         raise ValueError("narration duration does not match WAV")
     cues = metadata.get("cues")
@@ -174,6 +196,11 @@ def build_pack(source, destination, narration=None):
         "title": story["title"],
         "files": {name: hashlib.sha256(content).hexdigest() for name, content in files.items()},
     })
+    for name, content in files.items():
+        if name.endswith(".json") and len(content) > MAX_JSON_BYTES:
+            raise ValueError(f"JSON entry exceeds 4 MiB: {name}")
+    if sum(map(len, files.values())) > MAX_CONTENT_BYTES:
+        raise ValueError("package contents exceed 64 MiB")
     destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destination, "w") as pack:
         for name, content in sorted(files.items()):

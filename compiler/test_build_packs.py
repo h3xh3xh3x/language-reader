@@ -3,6 +3,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+import wave
 import zipfile
 
 from build_packs import build_pack
@@ -39,6 +40,8 @@ class PackTests(unittest.TestCase):
                         self.assertEqual(alignment["past"], contrast[0]["id"])
                         self.assertIn(len(base), range(3, 6))
                         item = json.loads(pack.read("practice/01.json"))[0]
+                        self.assertTrue(item["hints"])
+                        self.assertTrue(item["distractors"])
                         self.assertNotIn(item["scene"], {sentence["scene"] for sentence in base})
                         token = base[0]["tokens"][0]
                         start, end = token["range"]
@@ -81,6 +84,23 @@ class PackTests(unittest.TestCase):
                         build_pack(changed_source, modified, narration)
                     self.assertEqual(modified.read_bytes(), previous)
 
+    def test_narration_rejects_pcm_below_reader_sample_rate(self):
+        source = COMPILER / "samples" / "uk.json"
+        original = COMPILER.parent / "narration" / "uk" / "base.json"
+        metadata = original.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "base.json").write_text(metadata, encoding="utf-8")
+            with wave.open(str(root / "base.wav"), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(4000)
+                wav.writeframes(b"\x01\x00" * (4 * json.loads(metadata)["durationMs"]))
+            destination = root / "invalid.readpack"
+            with self.assertRaisesRegex(ValueError, "canonical.*PCM"):
+                build_pack(source, destination, root)
+            self.assertFalse(destination.exists())
+
     def test_invalid_metadata_annotations_and_practice(self):
         sample = COMPILER / "samples" / "uk.json"
         cases = {
@@ -96,6 +116,9 @@ class PackTests(unittest.TestCase):
             "missing approval": lambda story: story["rights"].pop("approval"),
             "incomplete rights": lambda story: story["rights"]["resources"].pop(),
             "empty answers": lambda story: story["practice"][0].update(accepted=[]),
+            "non-array hints": lambda story: story["practice"][0].update(hints="Hint"),
+            "blank hint": lambda story: story["practice"][0].update(hints=[" "]),
+            "missing distractor explanation": lambda story: story["practice"][0].update(distractors=[{"answer": "other"}]),
             "empty explanation": lambda story: story["practice"][0].update(explanation=" "),
             "empty paradigm": lambda story: next(iter(story["lexicon"].values())).update(paradigm=" "),
             "seen contrast scene": lambda story: (

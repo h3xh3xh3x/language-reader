@@ -117,6 +117,18 @@
           "scene": {"$ref": "#/$defs/text"},
           "prompt": {"$ref": "#/$defs/text"},
           "accepted": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+          "hints": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+          "distractors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["answer", "explanation"],
+              "properties": {
+                "answer": {"$ref": "#/$defs/text"},
+                "explanation": {"$ref": "#/$defs/text"}
+              }
+            }
+          },
           "explanation": {"$ref": "#/$defs/text"}
         }
       }

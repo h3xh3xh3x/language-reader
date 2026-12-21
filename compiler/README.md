@@ -32,4 +32,6 @@ Each manifest records lowercase SHA-256 hashes over the exact bytes of the other
 | lexicon.json | `#/$defs/lexicon` |
 | practice/01.json | `#/$defs/practice` |
 | cues/base.json | Optional, `#/$defs/narration` |
-| media/base.wav | Optional PCM WAV paired with `cues/base.json` |
+| media/base.wav | Optional PCM WAV paired with `cues/base.json`. The compiler requires a canonical 44-byte header with mono 16-bit samples at 8–192 kHz, and a file size up to 48 MiB. |
+
+Practice `hints` are an optional ordered array of nonblank strings. Optional `distractors` give alternative answers and targeted feedback, with nonblank `answer` and `explanation` strings on each entry. The `accepted` array still defines correct responses.
